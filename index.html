@@ -967,8 +967,8 @@
     let melodyTimer = null;
     let noteIndex = 0;
 
-    const NORMAL_MELODY_VOL = 0.52;
-    const DUCKED_MELODY_VOL = 0.16;
+    const NORMAL_MELODY_VOL = 0.82;
+    const DUCKED_MELODY_VOL = 0.38;
 
     const MELODY = [
       [261.63, 0.75], [261.63, 0.25], [293.66, 1.0], [261.63, 1.0], [349.23, 1.0], [329.63, 2.0],
@@ -992,7 +992,7 @@
         const panner = audioCtx.createStereoPanner();
         setInterval(() => {
           if (audioCtx && isMusicPlaying) {
-            const panVal = Math.sin(audioCtx.currentTime * 0.65) * 0.8;
+            const panVal = Math.sin(audioCtx.currentTime * 0.65) * 0.45;
             panner.pan.setTargetAtTime(panVal, audioCtx.currentTime, 0.2);
           }
         }, 120);
