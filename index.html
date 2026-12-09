@@ -11,7 +11,7 @@
     :root {
       --emerald-deep: #041e16;
       --emerald-mid: #083326;
-      --emerald-card: rgba(9, 43, 32, 0.86);
+      --emerald-card: rgba(9, 43, 32, 0.88);
       --gold-light: #f9e29c;
       --gold-main: #d4af37;
       --gold-dark: #997315;
@@ -24,10 +24,6 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
     }
 
     body {
@@ -129,7 +125,6 @@
       padding: 24px;
     }
 
-    /* Inner geometric border on envelope */
     .envelope-body::before {
       content: '';
       position: absolute;
@@ -239,7 +234,7 @@
       z-index: 60;
       display: flex;
       gap: 8px;
-      background: rgba(4, 30, 22, 0.85);
+      background: rgba(4, 30, 22, 0.88);
       backdrop-filter: blur(10px);
       border: 1px solid var(--gold-main);
       padding: 8px 12px;
@@ -289,7 +284,6 @@
       overflow: hidden;
     }
 
-    /* Islamic Corner Ornaments */
     .corner-ornament {
       position: absolute;
       width: 64px;
@@ -367,7 +361,6 @@
       animation-play-state: paused;
     }
 
-    /* Graceful 360-degree turn with pauses facing front so her face is clearly visible */
     @keyframes presentableSpin {
       0%, 28% { transform: rotateY(0deg) scale(1); }
       45%, 55% { transform: rotateY(180deg) scale(1.03); }
@@ -509,51 +502,33 @@
       50% { transform: scale(1.3); opacity: 1; }
     }
 
-    /* Paragraphs with Karaoke Highlight & Auto-Scroll */
-    .wish-paragraphs {
+    .wish-text-box {
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      transition: all 0.3s ease;
+      gap: 14px;
     }
 
-    .wish-paragraphs.rtl {
+    .wish-text-box.rtl {
       direction: rtl;
       text-align: right;
     }
 
-    .wish-paragraphs.rtl.arabic-font p {
+    .wish-text-box.rtl.arabic-font p {
       font-family: 'Amiri', serif;
       font-size: 1.38rem;
       line-height: 2;
     }
 
-    .wish-paragraphs.rtl.urdu-font p {
+    .wish-text-box.rtl.urdu-font p {
       font-family: 'Noto Nastaliq Urdu', serif;
       font-size: 1.25rem;
       line-height: 2.35;
     }
 
     .wish-para {
-      padding: 14px 16px;
-      border-radius: 14px;
-      border: 1px solid transparent;
       font-size: 1.04rem;
-      line-height: 1.75;
+      line-height: 1.78;
       color: var(--text-cream);
-      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .wish-paragraphs.is-reading .wish-para {
-      opacity: 0.45;
-    }
-
-    .wish-paragraphs.is-reading .wish-para.active-para {
-      opacity: 1;
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(12, 62, 46, 0.65));
-      border-color: var(--gold-main);
-      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.2);
-      transform: scale(1.018);
     }
 
     /* ================= VISITOR WISHES WALL ================= */
@@ -721,7 +696,7 @@
   <!-- Floating Audio Controls -->
   <div class="audio-controls" id="audio-controls" style="display: none;">
     <button class="ctrl-btn active" id="toggle-music-btn" title="Toggle 3D Echo Melody">🎵 Melody: On</button>
-    <button class="ctrl-btn" id="replay-voice-btn" title="Read Wish Aloud">🔊 Read Doa</button>
+    <button class="ctrl-btn" id="replay-voice-btn" title="Play All 4 Languages">🔊 Play All 4</button>
   </div>
 
   <!-- ================= ENVELOPE ENTRANCE ================= -->
@@ -746,7 +721,6 @@
   <!-- ================= MAIN CARD CONTENT ================= -->
   <main class="container">
     <section class="hero-card">
-      <!-- Islamic Geometric SVG Corners -->
       <svg class="corner-ornament corner-tl" viewBox="0 0 100 100" fill="none">
         <path d="M5 95V25C5 13.9543 13.9543 5 25 5H95" stroke="#d4af37" stroke-width="3"/>
         <path d="M18 80V32C18 24.268 24.268 18 32 18H80" stroke="#f9e29c" stroke-width="1.5"/>
@@ -806,12 +780,12 @@
 
         <div class="read-controls">
           <div class="reading-status" id="reading-status">
-            <span>Select a language or press Read to listen with auto-scroll</span>
+            <span>Auto sequence: English → Malay → Urdu → Arabic</span>
           </div>
-          <button class="ctrl-btn" id="stop-voice-btn" style="display:none;">⏹ Stop Reading</button>
+          <button class="ctrl-btn" id="stop-voice-btn" style="display:none;">⏹ Stop Voice</button>
         </div>
 
-        <div class="wish-paragraphs" id="wish-paragraphs"></div>
+        <div class="wish-text-box" id="wish-text-box"></div>
       </div>
     </section>
 
@@ -841,13 +815,22 @@
 
   <script>
     /* =====================================================================
-       1. FULL-TEXT WISHES & DOA (ZERO ABBREVIATIONS FOR CLEAR TTS)
+       1. FULL-TEXT WISHES & DOA IN SEQUENCE: EN -> MS -> UR -> AR
        ===================================================================== */
+    const LANGUAGE_ORDER = ['en', 'ms', 'ur', 'ar'];
+
     const WISH_CONTENT = {
       en: {
+        label: 'English',
         voiceLang: 'en-GB',
         dir: 'ltr',
         fontClass: '',
+        fullSpeechText:
+          "Barakallah Fi Umrik, Kakak, Syahirah Binti Suradi. " +
+          "Sanah Helwah! On your special day, Uncle Dzul prays that Allah Subhanahu Wa Ta'ala always showers you and your entire family with endless mercy, blessings, good health, and peace of mind. " +
+          "O Allah, bless her in her age, her health, her sustenance, and bless her family. " +
+          "May every step you take be guided towards goodness in this world and the hereafter, and may your family always remain under His protection and love. Happy Birthday, Kakak! " +
+          "With love and doa, from Uncle Dzul.",
         paragraphs: [
           "Barakallah Fi Umrik, Kakak, Syahirah Binti Suradi.",
           "Sanah Helwah! On your special day, Uncle Dzul prays that Allah Subhanahu Wa Ta'ala always showers you and your entire family with endless mercy, blessings, good health, and peace of mind.",
@@ -857,9 +840,16 @@
         ]
       },
       ms: {
+        label: 'Bahasa Melayu',
         voiceLang: 'ms-MY',
         dir: 'ltr',
         fontClass: '',
+        fullSpeechText:
+          "Barakallah Fi Umrik, Kakak, Syahirah Binti Suradi. " +
+          "Selamat Hari Lahir, Kakak! Pada hari yang penuh bermakna ini, Uncle Dzul mendoakan semoga Allah Subhanahu Wa Ta'ala sentiasa melimpahkan rahmat, keberkatan, kesihatan yang baik, serta ketenangan hati buat Kakak dan seluruh keluarga. " +
+          "Ya Allah, berkatilah usianya, kesihatannya, rezekinya, dan berkatilah seluruh ahli keluarganya. " +
+          "Semoga setiap langkah Kakak sentiasa dipimpin ke arah kebaikan di dunia dan di akhirat, serta sentiasa berada dalam lindungan dan kasih sayang Allah. Selamat Hari Lahir, Kakak! " +
+          "Dengan penuh kasih sayang dan doa, daripada Uncle Dzul.",
         paragraphs: [
           "Barakallah Fi Umrik, Kakak, Syahirah Binti Suradi.",
           "Selamat Hari Lahir, Kakak! Pada hari yang penuh bermakna ini, Uncle Dzul mendoakan semoga Allah Subhanahu Wa Ta'ala sentiasa melimpahkan rahmat, keberkatan, kesihatan yang baik, serta ketenangan hati buat Kakak dan seluruh keluarga.",
@@ -869,9 +859,16 @@
         ]
       },
       ur: {
+        label: 'اردو',
         voiceLang: 'ur-PK',
         dir: 'rtl',
         fontClass: 'urdu-font',
+        fullSpeechText:
+          "بارک اللہ فی عمرک، کاکاک، شاہرہ بنتِ سورادی۔ " +
+          "سالگرہ مبارک ہو! آپ کے اس خاص دن پر انکل ذول دعا کرتے ہیں کہ اللہ سبحانہ و تعالیٰ آپ پر اور آپ کے پورے خاندان پر ہمیشہ اپنی بے شمار رحمتیں، برکتیں، اچھی صحت اور دلی سکون نازل فرمائے۔ " +
+          "اے اللہ، ان کی عمر میں، ان کی صحت میں، ان کے رزق میں اور ان کے گھر والوں میں برکت عطا فرما۔ " +
+          "اللہ کرے کہ آپ کا ہر قدم دنیا اور آخرت کی بھلائی کی طرف اٹھے، اور آپ کا خاندان ہمیشہ اللہ کی حفاظت اور محبت کے سائے میں رہے۔ سالگرہ بہت مبارک ہو، کاکاک! " +
+          "محبت اور دعاؤں کے ساتھ، انکل ذول کی طرف سے۔",
         paragraphs: [
           "بارک اللہ فی عمرک، کاکاک، شاہرہ بنتِ سورادی۔",
           "سالگرہ مبارک ہو! آپ کے اس خاص دن پر انکل ذول دعا کرتے ہیں کہ اللہ سبحانہ و تعالیٰ آپ پر اور آپ کے پورے خاندان پر ہمیشہ اپنی بے شمار رحمتیں، برکتیں، اچھی صحت اور دلی سکون نازل فرمائے۔",
@@ -881,9 +878,16 @@
         ]
       },
       ar: {
+        label: 'العربية',
         voiceLang: 'ar-SA',
         dir: 'rtl',
         fontClass: 'arabic-font',
+        fullSpeechText:
+          "بارك الله في عمرك يا كاكاك، شاهيرة بنت سورادي. " +
+          "سنة حلوة وكل عام وأنتِ بخير! في يومكِ المميز هذا، يدعو لكِ العم ذول أن يفيض الله سبحانه وتعالى عليكِ وعلى عائلتكِ الكريمة بالرحمة والبركة والصحة والعافية وراحة البال. " +
+          "اللهم بارك لها في عمرها، وصحتها، ورزقها، وبارك في أهلها. " +
+          "نسأل الله أن يوفقكِ لكل خير في الدنيا والآخرة، وأن يحفظكِ وعائلتكِ بعينه التي لا تنام. عيد ميلاد سعيد يا كاكاك! " +
+          "مع خالص المحبة والدعاء، من العم ذول.",
         paragraphs: [
           "بارك الله في عمرك يا كاكاك، شاهيرة بنت سورادي.",
           "سنة حلوة وكل عام وأنتِ بخير! في يومكِ المميز هذا، يدعو لكِ العم ذول أن يفيض الله سبحانه وتعالى عليكِ وعلى عائلتكِ الكريمة بالرحمة والبركة والصحة والعافية وراحة البال.",
@@ -955,7 +959,7 @@
     initButterflies();
 
     /* =====================================================================
-       3. WEB AUDIO API: 3D SPATIAL PANNING + ECHO HAPPY BIRTHDAY MELODY
+       3. WEB AUDIO API: CLEARER + LOUDER 3D ECHO HAPPY BIRTHDAY MELODY
        ===================================================================== */
     let audioCtx = null;
     let masterGain = null;
@@ -963,7 +967,9 @@
     let melodyTimer = null;
     let noteIndex = 0;
 
-    // Happy Birthday melody notes (frequency in Hz, duration in beats)
+    const NORMAL_MELODY_VOL = 0.52;
+    const DUCKED_MELODY_VOL = 0.16;
+
     const MELODY = [
       [261.63, 0.75], [261.63, 0.25], [293.66, 1.0], [261.63, 1.0], [349.23, 1.0], [329.63, 2.0],
       [261.63, 0.75], [261.63, 0.25], [293.66, 1.0], [261.63, 1.0], [392.00, 1.0], [349.23, 2.0],
@@ -976,25 +982,28 @@
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass();
 
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.24;
+        // Compressor prevents clipping when melody is louder
+        const compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -12;
+        compressor.ratio.value = 4;
 
-        // Stereo 3D Panner that gently orbits left-to-right
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = NORMAL_MELODY_VOL;
+
         const panner = audioCtx.createStereoPanner();
         setInterval(() => {
           if (audioCtx && isMusicPlaying) {
-            const panVal = Math.sin(audioCtx.currentTime * 0.65) * 0.75;
+            const panVal = Math.sin(audioCtx.currentTime * 0.65) * 0.8;
             panner.pan.setTargetAtTime(panVal, audioCtx.currentTime, 0.2);
           }
         }, 120);
 
-        // Echo / Delay Feedback Loop
         const delay = audioCtx.createDelay();
         delay.delayTime.value = 0.34;
         const feedback = audioCtx.createGain();
-        feedback.gain.value = 0.38;
+        feedback.gain.value = 0.42;
         const wetGain = audioCtx.createGain();
-        wetGain.gain.value = 0.45;
+        wetGain.gain.value = 0.5;
 
         delay.connect(feedback);
         feedback.connect(delay);
@@ -1003,7 +1012,9 @@
         panner.connect(masterGain);
         panner.connect(delay);
         wetGain.connect(masterGain);
-        masterGain.connect(audioCtx.destination);
+
+        masterGain.connect(compressor);
+        compressor.connect(audioCtx.destination);
 
         audioCtx._panner = panner;
       }
@@ -1016,24 +1027,22 @@
       if (!audioCtx || !isMusicPlaying) return;
       const now = audioCtx.currentTime;
 
-      // Primary chime oscillator
       const osc1 = audioCtx.createOscillator();
-      // Shimmer octave overtone
       const osc2 = audioCtx.createOscillator();
       const noteGain = audioCtx.createGain();
 
-      osc1.type = 'sine';
+      osc1.type = 'triangle';
       osc1.frequency.setValueAtTime(freq, now);
 
-      osc2.type = 'triangle';
+      osc2.type = 'sine';
       osc2.frequency.setValueAtTime(freq * 2, now);
 
       const overtoneGain = audioCtx.createGain();
-      overtoneGain.gain.value = 0.14;
+      overtoneGain.gain.value = 0.22;
 
-      noteGain.gain.setValueAtTime(0.0001, now);
-      noteGain.gain.exponentialRampToValueAtTime(0.55, now + 0.03);
-      noteGain.gain.exponentialRampToValueAtTime(0.0008, now + durSec * 1.45);
+      noteGain.gain.setValueAtTime(0.001, now);
+      noteGain.gain.exponentialRampToValueAtTime(0.85, now + 0.025);
+      noteGain.gain.exponentialRampToValueAtTime(0.001, now + durSec * 1.45);
 
       osc1.connect(noteGain);
       osc2.connect(overtoneGain);
@@ -1060,7 +1069,7 @@
         playMusicBoxNote(freq, durSec);
         noteIndex = (noteIndex + 1) % MELODY.length;
 
-        const pauseAfterPhrase = noteIndex === 0 ? 1100 : 0;
+        const pauseAfterPhrase = noteIndex === 0 ? 1000 : 0;
         melodyTimer = setTimeout(step, beats * beatDurationMs + pauseAfterPhrase);
       }
 
@@ -1076,7 +1085,7 @@
 
     function duckBackgroundMusic(isSpeaking) {
       if (!audioCtx || !masterGain) return;
-      const targetVol = isSpeaking ? 0.07 : 0.24;
+      const targetVol = isSpeaking ? DUCKED_MELODY_VOL : NORMAL_MELODY_VOL;
       masterGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.35);
     }
 
@@ -1092,25 +1101,19 @@
     });
 
     /* =====================================================================
-       4. 4-LANGUAGE AUTO-READ + KARAOKE AUTO-SCROLL
+       4. AUTOMATIC SEQUENCE: ENGLISH -> MALAY -> URDU -> ARABIC (NO SCROLL)
        ===================================================================== */
-    let readingSessionId = 0;
+    let speechSessionId = 0;
 
-    function renderWishParagraphs(langKey) {
+    function renderWishBox(langKey) {
       currentLang = langKey;
       const data = WISH_CONTENT[langKey];
-      const container = document.getElementById('wish-paragraphs');
+      const box = document.getElementById('wish-text-box');
 
-      container.className = `wish-paragraphs ${data.dir} ${data.fontClass}`;
-      container.innerHTML = '';
-
-      data.paragraphs.forEach((text, idx) => {
-        const p = document.createElement('p');
-        p.className = 'wish-para';
-        p.id = `wish-para-${idx}`;
-        p.textContent = text;
-        container.appendChild(p);
-      });
+      box.className = `wish-text-box ${data.dir} ${data.fontClass}`;
+      box.innerHTML = data.paragraphs
+        .map(text => `<p class="wish-para">${text}</p>`)
+        .join('');
 
       document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === langKey);
@@ -1118,15 +1121,12 @@
     }
 
     function stopSpeech() {
-      readingSessionId++;
+      speechSessionId++;
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
-      const container = document.getElementById('wish-paragraphs');
-      container.classList.remove('is-reading');
-      document.querySelectorAll('.wish-para').forEach(p => p.classList.remove('active-para'));
       document.getElementById('stop-voice-btn').style.display = 'none';
-      document.getElementById('reading-status').innerHTML = '<span>Tap "Read Doa" or any language tab to listen</span>';
+      document.getElementById('reading-status').innerHTML = '<span>Tap "Play All 4" or any language tab</span>';
       duckBackgroundMusic(false);
     }
 
@@ -1141,98 +1141,88 @@
       );
     }
 
-    function readWishAloud(langKey) {
+    function playLanguageSequence(startIndex = 0) {
       if (!('speechSynthesis' in window)) {
         document.getElementById('reading-status').textContent = 'Voice reading is not supported on this browser.';
         return;
       }
 
       stopSpeech();
-      const session = ++readingSessionId;
-      const data = WISH_CONTENT[langKey];
-      const container = document.getElementById('wish-paragraphs');
+      const session = ++speechSessionId;
       const statusEl = document.getElementById('reading-status');
       const stopBtn = document.getElementById('stop-voice-btn');
-
-      container.classList.add('is-reading');
       stopBtn.style.display = 'inline-flex';
-      statusEl.innerHTML = '<span class="pulse-dot"></span> <span>Reading Uncle Dzul\'s Doa aloud...</span>';
       duckBackgroundMusic(true);
 
-      let index = 0;
+      let seqIdx = startIndex;
 
-      function speakNextParagraph() {
-        if (session !== readingSessionId) return;
+      function speakNextLanguage() {
+        if (session !== speechSessionId) return;
 
-        if (index >= data.paragraphs.length) {
-          // Finished reading all paragraphs
-          container.classList.remove('is-reading');
-          document.querySelectorAll('.wish-para').forEach(p => p.classList.remove('active-para'));
+        if (seqIdx >= LANGUAGE_ORDER.length) {
           stopBtn.style.display = 'none';
-          statusEl.innerHTML = '<span>✨ Doa completed — Barakallah Fi Umrik, Kakak!</span>';
+          statusEl.innerHTML = '<span>✨ Finished English, Malay, Urdu &amp; Arabic — Barakallah Fi Umrik, Kakak!</span>';
           duckBackgroundMusic(false);
           return;
         }
 
-        // Highlight & smooth auto-scroll to active paragraph
-        document.querySelectorAll('.wish-para').forEach(p => p.classList.remove('active-para'));
-        const activeP = document.getElementById(`wish-para-${index}`);
-        if (activeP) {
-          activeP.classList.add('active-para');
-          activeP.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+        const langKey = LANGUAGE_ORDER[seqIdx];
+        const data = WISH_CONTENT[langKey];
 
-        const utterance = new SpeechSynthesisUtterance(data.paragraphs[index]);
+        // Switch visible text tab so viewer sees current language without auto-scrolling
+        renderWishBox(langKey);
+        statusEl.innerHTML = `<span class="pulse-dot"></span> <span>Speaking ${data.label} (${seqIdx + 1} of ${LANGUAGE_ORDER.length})...</span>`;
+
+        const utterance = new SpeechSynthesisUtterance(data.fullSpeechText);
         utterance.lang = data.voiceLang;
-        utterance.rate = 0.92;
+        utterance.rate = 0.94;
         utterance.pitch = 1.02;
 
-        const matchedVoice = pickBestVoice(data.voiceLang);
-        if (matchedVoice) utterance.voice = matchedVoice;
+        const voice = pickBestVoice(data.voiceLang);
+        if (voice) utterance.voice = voice;
 
         utterance.onend = () => {
-          if (session !== readingSessionId) return;
-          index++;
-          setTimeout(speakNextParagraph, 420);
+          if (session !== speechSessionId) return;
+          seqIdx++;
+          setTimeout(speakNextLanguage, 650);
         };
 
         utterance.onerror = () => {
-          if (session !== readingSessionId) return;
-          index++;
-          setTimeout(speakNextParagraph, 250);
+          if (session !== speechSessionId) return;
+          seqIdx++;
+          setTimeout(speakNextLanguage, 300);
         };
 
         window.speechSynthesis.speak(utterance);
       }
 
-      // Ensure voices are loaded before speaking
       if (window.speechSynthesis.getVoices().length === 0) {
         window.speechSynthesis.onvoiceschanged = () => {
-          if (session === readingSessionId && index === 0) speakNextParagraph();
+          if (session === speechSessionId && seqIdx === startIndex) {
+            speakNextLanguage();
+          }
         };
       }
-      speakNextParagraph();
+      speakNextLanguage();
     }
 
-    // Initialize default English text
-    renderWishParagraphs('en');
+    renderWishBox('en');
 
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const lang = btn.dataset.lang;
-        renderWishParagraphs(lang);
-        readWishAloud(lang);
+        const idx = LANGUAGE_ORDER.indexOf(btn.dataset.lang);
+        playLanguageSequence(idx >= 0 ? idx : 0);
       });
     });
 
     document.getElementById('replay-voice-btn').addEventListener('click', () => {
-      readWishAloud(currentLang);
+      playLanguageSequence(0);
     });
 
     document.getElementById('stop-voice-btn').addEventListener('click', stopSpeech);
 
     /* =====================================================================
-       5. ENVELOPE OPEN TRIGGER (UNLOCKS AUTOPLAY MELODY + VOICEOVER)
+       5. ENVELOPE OPEN TRIGGER
        ===================================================================== */
     const envelopeBtn = document.getElementById('envelope-btn');
     const envelopeScreen = document.getElementById('envelope-screen');
@@ -1244,8 +1234,7 @@
       setTimeout(() => {
         envelopeScreen.classList.add('hidden');
         document.getElementById('audio-controls').style.display = 'flex';
-        // Start auto-reading & auto-scrolling after card reveals
-        setTimeout(() => readWishAloud(currentLang), 650);
+        setTimeout(() => playLanguageSequence(0), 600);
       }, 850);
     }
 
